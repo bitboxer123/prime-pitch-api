@@ -1,0 +1,22 @@
+# Локальная инфраструктура для разработки: база данных и «ловушка» писем.
+# Запуск: docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: primepitch
+      POSTGRES_PASSWORD: primepitch_dev
+      POSTGRES_DB: primepitch
+    ports:
+      - '5433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - '1025:1025' # SMTP — сюда backend отправляет письма
+      - '8025:8025' # веб-интерфейс: http://localhost:8025
+
+volumes:
+  pgdata:

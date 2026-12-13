@@ -1,0 +1,102 @@
+### Готовые запросы для проверки API.
+### В VS Code установите расширение «REST Client» (Huachao Mao) и нажмите «Send Request» над запросом.
+
+@api = http://localhost:4000/api/v1
+### Сюда вставьте accessToken из ответа на вход
+@token = вставьте-access-token
+
+### Сервер работает?
+GET {{api}}/health
+
+### Регистрация (письмо придёт в Mailpit: http://localhost:8025)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "Анна", "email": "anna@example.com", "password": "Prime2026", "acceptTerms": true }
+
+### Ошибки проверки полей
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "А", "email": "anna@", "password": "123", "acceptTerms": false }
+
+### Попытка зарегистрировать админа — лишнее поле отклоняется (400)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "Хакер", "email": "h@example.com", "password": "Prime2026", "acceptTerms": true, "role": "admin" }
+
+### Подтверждение email: токен — часть ссылки из письма после ?token=
+POST {{api}}/auth/email/verify
+Content-Type: application/json
+
+{ "token": "ev_вставьте-токен-из-письма" }
+
+### Повторное письмо (ответ всегда одинаковый)
+POST {{api}}/auth/email/resend
+Content-Type: application/json
+
+{ "email": "anna@example.com" }
+
+### Вход. Refresh-токен придёт в cookie, accessToken — в ответе
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "anna@example.com", "password": "Prime2026", "remember": true }
+
+### Кто я
+GET {{api}}/auth/me
+Authorization: Bearer {{token}}
+
+### Обновить токены (cookie подставится сама после входа)
+POST {{api}}/auth/refresh
+X-CSRF-Protection: 1
+
+### Без CSRF-заголовка — 403
+POST {{api}}/auth/refresh
+
+### Мои сессии
+GET {{api}}/auth/sessions
+Authorization: Bearer {{token}}
+
+### Завершить сессию по id
+DELETE {{api}}/auth/sessions/вставьте-id-сессии
+Authorization: Bearer {{token}}
+
+### Выйти везде
+POST {{api}}/auth/logout-all
+Authorization: Bearer {{token}}
+
+### Выйти (текущая сессия)
+POST {{api}}/auth/logout
+X-CSRF-Protection: 1
+
+### Забыли пароль (ответ всегда одинаковый)
+POST {{api}}/auth/password/forgot
+Content-Type: application/json
+
+{ "email": "anna@example.com" }
+
+### Новый пароль по токену из письма
+POST {{api}}/auth/password/reset
+Content-Type: application/json
+
+{ "token": "pr_вставьте-токен-из-письма", "password": "NewPass2026" }
+
+### Админ: список пользователей (обычному пользователю — 403)
+GET {{api}}/users
+Authorization: Bearer {{token}}
+
+### Админ: сменить роль
+PATCH {{api}}/users/вставьте-id-пользователя/role
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "role": "admin" }
+
+### Админ: заблокировать
+PATCH {{api}}/users/вставьте-id-пользователя/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "blocked" }
