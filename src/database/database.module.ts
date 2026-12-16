@@ -15,6 +15,8 @@ import { migrations } from './migrations';
         migrations,
         migrationsRun: true,
         synchronize: false,
+        retryAttempts: 3,
+        retryDelay: 2000,
         logging: config.isProduction ? ['error'] : ['error', 'warn'],
       }),
     }),

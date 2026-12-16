@@ -12,6 +12,8 @@ export type ErrorCode =
   | 'TOKEN_EXPIRED'
   | 'NOT_FOUND'
   | 'RATE_LIMITED'
+  | 'IMPORT_ALREADY_RUNNING'
+  | 'DATABASE_UNAVAILABLE'
   | 'INTERNAL_ERROR';
 
 export type ApiErrorBody = {

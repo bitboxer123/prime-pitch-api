@@ -14,6 +14,7 @@ export enum AuditAction {
   SessionRevoked = 'auth.session_revoked',
   PasswordResetRequested = 'password.reset_requested',
   PasswordResetCompleted = 'password.reset_completed',
+  ImportStarted = 'import.started',
 }
 
 @Entity({ name: 'audit_logs' })

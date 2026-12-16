@@ -15,6 +15,8 @@ const defaultMessages: Record<ErrorCode, string> = {
   TOKEN_EXPIRED: 'Token has expired',
   NOT_FOUND: 'Not found',
   RATE_LIMITED: 'Too many requests',
+  IMPORT_ALREADY_RUNNING: 'Another import is already running',
+  DATABASE_UNAVAILABLE: 'Database is unavailable',
   INTERNAL_ERROR: 'Internal server error',
 };
 
@@ -44,4 +46,6 @@ export const errors = {
   tokenInvalid: () => new AppException(HttpStatus.BAD_REQUEST, 'TOKEN_INVALID'),
   tokenExpired: () => new AppException(HttpStatus.BAD_REQUEST, 'TOKEN_EXPIRED'),
   notFound: () => new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND'),
+  importRunning: () => new AppException(HttpStatus.CONFLICT, 'IMPORT_ALREADY_RUNNING'),
+  databaseUnavailable: () => new AppException(HttpStatus.SERVICE_UNAVAILABLE, 'DATABASE_UNAVAILABLE'),
 };

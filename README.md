@@ -1,11 +1,14 @@
-# Prime Pitch API — авторизация и сессии
+# Prime Pitch API
 
 Backend на **NestJS + PostgreSQL** (ORM — **TypeORM**): регистрация с подтверждением email, вход,
 access/refresh-токены с ротацией, управление сессиями, сброс пароля, роли `admin` / `user`,
-ограничение частоты запросов и журнал действий.
+ограничение частоты запросов и журнал действий. Футбольные данные из `openfootball/europe`: таблицы,
+импорт и публичное API для главной страницы.
 
 - Контракт API: [docs/API.md](docs/API.md)
 - Подключение Next.js (cookie, CORS, CSRF): [docs/FRONTEND.md](docs/FRONTEND.md)
+- Футбольные данные и импорт: [docs/FOOTBALL_DATA.md](docs/FOOTBALL_DATA.md)
+- Swagger (при запущенном сервере): http://localhost:4000/api/docs
 - Готовые запросы для проверки: [requests.http](requests.http)
 
 ## Запуск (Windows, пошагово)
@@ -38,6 +41,15 @@ access/refresh-токены с ротацией, управление сесси
    ```
    Пароль покажется один раз.
 7. Письма (подтверждение email, сброс пароля) смотрите на http://localhost:8025.
+8. Загрузите футбольные данные (Eredivisie 2025/26 и 2026/27):
+   ```bash
+   npm run import:openfootball
+   ```
+   Или через API от имени администратора: `POST /api/v1/imports` (см. `requests.http`).
+   Повторный запуск безопасен: дубли не создаются.
+
+Таблицы создаются **миграциями** при старте сервера. Применить их вручную: `npm run migration:run`.
+Если база недоступна, сервер остановится с понятным сообщением, что проверить.
 
 **Без Docker:** установите PostgreSQL 15+ (создайте базу и пользователя как в `docker-compose.yml`)
 и Mailpit (https://mailpit.axllent.org), остальные шаги те же.
@@ -50,6 +62,8 @@ src/
 ├── app.module.ts            модули и глобальные guards: лимиты → JWT → роли
 ├── config/                  чтение и проверка .env (ConfigModule)
 ├── database/                подключение TypeORM, миграции, data-source для CLI
+├── football/                таблицы и публичное API: соревнования, сезоны, команды, матчи, таблица
+├── imports/                 ImportModule: запуски импорта, ошибки, разбор Football.TXT
 ├── auth/                    AuthModule: контроллер, сервис, DTO, JWT-стратегия, guard, refresh-cookie, лимиты
 ├── users/                   UsersModule: аккаунты, админ-операции, безопасный вывод пользователя
 ├── sessions/                SessionsModule: refresh-сессии, ротация, обнаружение повторного использования
@@ -60,7 +74,7 @@ src/
 ├── authorization/           RolesModule: @Roles и RolesGuard
 ├── audit/                   AuditLogModule: журнал действий
 ├── common/                  ошибки, фильтр, валидация, CSRF guard, хеширование паролей, декораторы
-└── cli/create-admin.ts      безопасное создание первого администратора
+└── cli/                     create-admin (первый администратор), import-openfootball (импорт из терминала)
 ```
 
 ## Решения по безопасности

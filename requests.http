@@ -42,7 +42,7 @@ Content-Type: application/json
 POST {{api}}/auth/login
 Content-Type: application/json
 
-{ "email": "anna@example.com", "password": "Prime2026", "remember": true }
+{ "email": "anna@example.com", "password": "NewPass2026", "remember": true }
 
 ### Кто я
 GET {{api}}/auth/me
@@ -100,3 +100,51 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "status": "blocked" }
+
+### ===== Футбольные данные (без входа) =====
+
+### Сводка
+GET {{api}}/stats/summary
+
+### Соревнования
+GET {{api}}/competitions
+
+### Сезоны соревнования (id из ответа выше)
+GET {{api}}/competitions/вставьте-id-соревнования/seasons
+
+### Матчи: последние результаты
+GET {{api}}/matches?status=finished&order=desc&limit=5
+
+### Матчи: ближайшие, с фильтром по дате и команде
+GET {{api}}/matches?status=scheduled&dateFrom=2026-12-01&order=asc&limit=10&team=PSV
+
+### Турнирная таблица сезона
+GET {{api}}/seasons/вставьте-id-сезона/standings
+
+### ===== Импорт (только admin: вставьте accessToken администратора в @token) =====
+
+### Доступные наборы данных
+GET {{api}}/imports/datasets
+Authorization: Bearer {{token}}
+
+### Запустить импорт всех наборов
+POST {{api}}/imports
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### Запустить импорт одного набора
+POST {{api}}/imports
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "datasets": ["nl.1/2025-26"] }
+
+### История запусков
+GET {{api}}/imports
+Authorization: Bearer {{token}}
+
+### Ошибки запуска
+GET {{api}}/imports/вставьте-id-запуска/errors
+Authorization: Bearer {{token}}

@@ -1,4 +1,4 @@
-# Prime Pitch API — авторизация и сессии
+# Prime Pitch API
 
 Базовый адрес: `http://localhost:4000/api/v1`. Все тела запросов и ответов — JSON
 (`Content-Type: application/json`, другие форматы сервер не принимает).
@@ -36,8 +36,10 @@
 | 403  | `FORBIDDEN`                              | не хватает прав (роль)                                 |
 | 403  | `CSRF_CHECK_FAILED`                      | нет заголовка `X-CSRF-Protection: 1` или чужой Origin  |
 | 403  | `REGISTRATION_CLOSED`                    | публичная регистрация выключена                        |
-| 404  | `NOT_FOUND`                              | сессия или пользователь не найдены                     |
+| 404  | `NOT_FOUND`                              | запись не найдена                                      |
 | 409  | `EMAIL_TAKEN`                            | email уже зарегистрирован                              |
+| 409  | `IMPORT_ALREADY_RUNNING`                 | импорт уже выполняется                                 |
+| 503  | `DATABASE_UNAVAILABLE`                   | база данных недоступна                                 |
 | 429  | `RATE_LIMITED`                           | слишком много запросов                                 |
 | 500  | `INTERNAL_ERROR`                         | ошибка сервера; стек и детали не отправляются          |
 
@@ -112,9 +114,36 @@
 
 Администратор не может снять роль или заблокировать сам себя.
 
+### Футбольные данные (публичные)
+
+Списки: `?page=1&limit=20` (до 100), `order=asc|desc`. Ответ: `{ items, total, page, limit }`.
+
+| Метод и путь | Параметры | Ответ |
+| --- | --- | --- |
+| `GET /competitions` | `sort=name\|country\|createdAt` | соревнования с `matchesCount`, `seasonsCount`, `currentSeason` |
+| `GET /competitions/:id` | — | одно соревнование |
+| `GET /competitions/:id/seasons` | `order` (по умолчанию `desc`) | сезоны с `isCurrent`, `matchesCount` |
+| `GET /seasons/:id` | — | сезон |
+| `GET /seasons/:id/standings` | — | таблица, рассчитанная по сыгранным матчам |
+| `GET /matches` | `competitionId` (через запятую), `seasonId`, `status` (через запятую: `scheduled,finished,postponed,cancelled`), `dateFrom`, `dateTo` (ISO 8601), `team` (поиск по названию), `sort=kickoffAt` | матчи с командами, соревнованием, сезоном |
+| `GET /matches/:id` | — | один матч |
+| `GET /stats/summary` | — | количество соревнований, сезонов, команд, матчей |
+
+### Импорт (только admin)
+
+| Метод и путь | Тело / параметры | Ответ |
+| --- | --- | --- |
+| `GET /imports/datasets` | — | доступные наборы данных |
+| `POST /imports` | `{ datasets?: string[] }` | `202` запуск со статусом `pending`; `409 IMPORT_ALREADY_RUNNING`, если идёт другой |
+| `GET /imports` | `page`, `limit`, `order` (по умолчанию новые сверху) | история запусков со счётчиками |
+| `GET /imports/:id` | — | один запуск |
+| `GET /imports/:id/errors` | `page`, `limit` | ошибки строк: набор, номер строки, строка, причина |
+
+Подробно об источнике и импорте — [FOOTBALL_DATA.md](FOOTBALL_DATA.md). Все схемы запросов и ответов — Swagger: `/api/docs`.
+
 ### Служебное
 
-`GET /health` 🔓 → `200 { status: "ok" }`.
+`GET /health` 🔓 → `200 { status: "ok", database: "up" }` или `503 DATABASE_UNAVAILABLE`.
 
 ## Ограничение частоты (с одного IP)
 

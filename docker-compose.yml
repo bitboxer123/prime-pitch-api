@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: primepitch_dev
       POSTGRES_DB: primepitch
     ports:
-      - '5433:5432'
+      - '5433:5432' # 5433 снаружи: не мешает PostgreSQL, если он уже установлен в Windows
     volumes:
       - pgdata:/var/lib/postgresql/data
 

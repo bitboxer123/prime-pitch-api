@@ -46,6 +46,11 @@ export type AppConfig = {
   audit: {
     storeIp: boolean;
   };
+  openfootball: {
+    baseUrl: string;
+    timeoutMs: number;
+  };
+  swaggerEnabled: boolean;
 };
 
 class EnvError extends Error {}
@@ -187,6 +192,15 @@ export function loadConfig(env: Env): AppConfig {
     audit: {
       storeIp: read(() => bool(env, 'AUDIT_STORE_IP', false), false),
     },
+    openfootball: {
+      baseUrl: optional(
+        env,
+        'OPENFOOTBALL_BASE_URL',
+        'https://raw.githubusercontent.com/openfootball/europe/master',
+      ).replace(/\/+$/, ''),
+      timeoutMs: read(() => int(env, 'OPENFOOTBALL_TIMEOUT_MS', 20000, 1000), 20000),
+    },
+    swaggerEnabled: read(() => bool(env, 'SWAGGER_ENABLED', !isProduction), !isProduction),
   };
 
   if (errors.length > 0) {

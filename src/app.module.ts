@@ -10,7 +10,9 @@ import { RolesGuard } from './authorization/roles.guard';
 import { SecurityModule } from './common/security/security.module';
 import { appConfig } from './config/app.config';
 import { DatabaseModule } from './database/database.module';
+import { FootballModule } from './football/football.module';
 import { HealthController } from './health.controller';
+import { ImportsModule } from './imports/imports.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -23,6 +25,8 @@ import { UsersModule } from './users/users.module';
     AuthorizationModule,
     UsersModule,
     AuthModule,
+    FootballModule,
+    ImportsModule,
   ],
   controllers: [HealthController],
   providers: [
