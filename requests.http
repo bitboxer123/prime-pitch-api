@@ -42,7 +42,7 @@ Content-Type: application/json
 POST {{api}}/auth/login
 Content-Type: application/json
 
-{ "email": "anna@example.com", "password": "NewPass2026", "remember": true }
+{ "email": "anna@example.com", "password": "Prime2026", "remember": true }
 
 ### Кто я
 GET {{api}}/auth/me
@@ -117,6 +117,15 @@ GET {{api}}/matches?status=finished&order=desc&limit=5
 
 ### Матчи: ближайшие, с фильтром по дате и команде
 GET {{api}}/matches?status=scheduled&dateFrom=2026-12-01&order=asc&limit=10&team=PSV
+
+### Матчи команды (последние сыгранные)
+GET {{api}}/matches?teamId=вставьте-id-команды&status=finished&order=desc&limit=5
+
+### Очные встречи двух команд
+GET {{api}}/matches?teamId=вставьте-id-команды&opponentId=вставьте-id-соперника&status=finished
+
+### Статистика команды за последние 10 матчей
+GET {{api}}/teams/вставьте-id-команды/stats?limit=10
 
 ### Турнирная таблица сезона
 GET {{api}}/seasons/вставьте-id-сезона/standings

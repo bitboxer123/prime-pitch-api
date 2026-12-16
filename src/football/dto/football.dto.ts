@@ -104,6 +104,49 @@ export class StandingsDto {
   rows: StandingRowDto[];
 }
 
+export class TeamDto {
+  id: string;
+  name: string;
+  country: string;
+}
+
+export class StatsPeriodDto {
+  /** Сколько сыгранных матчей вошло в расчёт */
+  matches: number;
+  /** Сколько матчей запрошено */
+  requested: number;
+  from: string | null;
+  to: string | null;
+  before: string | null;
+  seasonId: string | null;
+}
+
+export class HalvesStatsDto {
+  /** Матчей, где в источнике есть счёт первого тайма */
+  matchesWithData: number;
+  firstHalfFor: number;
+  firstHalfAgainst: number;
+  secondHalfFor: number;
+  secondHalfAgainst: number;
+}
+
+export class TeamStatsDto {
+  team: TeamRefDto;
+  period: StatsPeriodDto;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  points: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  cleanSheets: number;
+  failedToScore: number;
+  halves: HalvesStatsDto | null;
+  /** Показатели, которых нет в источнике данных: на странице — «Нет данных» */
+  unavailable: string[];
+}
+
 export class SummaryDto {
   competitions: number;
   seasons: number;

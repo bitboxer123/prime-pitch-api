@@ -8,6 +8,7 @@ access/refresh-токены с ротацией, управление сесси
 - Контракт API: [docs/API.md](docs/API.md)
 - Подключение Next.js (cookie, CORS, CSRF): [docs/FRONTEND.md](docs/FRONTEND.md)
 - Футбольные данные и импорт: [docs/FOOTBALL_DATA.md](docs/FOOTBALL_DATA.md)
+- Аналитика матча и недостающие данные: [docs/ANALYTICS_DATA.md](docs/ANALYTICS_DATA.md)
 - Swagger (при запущенном сервере): http://localhost:4000/api/docs
 - Готовые запросы для проверки: [requests.http](requests.http)
 

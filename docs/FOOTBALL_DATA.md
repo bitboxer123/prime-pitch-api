@@ -137,6 +137,7 @@ npm run import:openfootball -- --datasets nl.1/2025-26
 | `GET /competitions`, `/competitions/:id`, `/competitions/:id/seasons` | публичный |
 | `GET /seasons/:id`, `/seasons/:id/standings` | публичный |
 | `GET /matches`, `/matches/:id`, `/stats/summary` | публичный |
+| `GET /teams/:id`, `/teams/:id/stats` | публичный |
 | `GET /imports/datasets`, `POST /imports`, `GET /imports`, `/imports/:id`, `/imports/:id/errors` | только `admin` |
 
 Чтение открыто сознательно: это общедоступные данные (CC0). Права на импорт проверяет backend (`RolesGuard`),

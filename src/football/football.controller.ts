@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Public } from '../common/decorators/public.decorator';
-import { CompetitionsQueryDto, MatchesQueryDto, SeasonsQueryDto } from './dto/football-query.dto';
+import { CompetitionsQueryDto, MatchesQueryDto, SeasonsQueryDto, TeamStatsQueryDto } from './dto/football-query.dto';
 import {
   CompetitionDto,
   CompetitionPageDto,
@@ -11,6 +11,8 @@ import {
   SeasonPageDto,
   StandingsDto,
   SummaryDto,
+  TeamDto,
+  TeamStatsDto,
 } from './dto/football.dto';
 import { FootballService } from './football.service';
 
@@ -54,6 +56,16 @@ export class FootballController {
   @Get('matches/:id')
   match(@Param('id', new ParseUUIDPipe()) id: string): Promise<MatchDto> {
     return this.football.getMatch(id);
+  }
+
+  @Get('teams/:id')
+  team(@Param('id', new ParseUUIDPipe()) id: string): Promise<TeamDto> {
+    return this.football.getTeam(id);
+  }
+
+  @Get('teams/:id/stats')
+  teamStats(@Param('id', new ParseUUIDPipe()) id: string, @Query() query: TeamStatsQueryDto): Promise<TeamStatsDto> {
+    return this.football.getTeamStats(id, query);
   }
 
   @Get('stats/summary')

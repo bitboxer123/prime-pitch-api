@@ -1,5 +1,5 @@
-import { Transform } from 'class-transformer';
-import { IsIn, IsISO8601, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import { PaginationQueryDto } from '../../common/http/pagination.dto';
 import { MatchStatus } from '../entities/match.entity';
 
@@ -50,6 +50,21 @@ export class MatchesQueryDto extends PaginationQueryDto {
   @IsISO8601({}, { message: 'dateInvalid' })
   dateTo?: string;
 
+  /** Матчи конкретной команды (дома и в гостях) */
+  @IsOptional()
+  @IsUUID('all', { message: 'uuidInvalid' })
+  teamId?: string;
+
+  /** Вместе с teamId: только очные встречи этих двух команд */
+  @IsOptional()
+  @IsUUID('all', { message: 'uuidInvalid' })
+  opponentId?: string;
+
+  /** Исключить матч из выборки (например, текущий при поиске очных встреч) */
+  @IsOptional()
+  @IsUUID('all', { message: 'uuidInvalid' })
+  excludeMatchId?: string;
+
   /** Поиск по названию команды */
   @IsOptional()
   @IsString({ message: 'required' })
@@ -59,4 +74,23 @@ export class MatchesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['kickoffAt'], { message: 'sortInvalid' })
   sort: 'kickoffAt' = 'kickoffAt';
+}
+
+export class TeamStatsQueryDto {
+  /** Сколько последних сыгранных матчей взять в расчёт */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'integerRequired' })
+  @Min(1, { message: 'limitInvalid' })
+  @Max(50, { message: 'limitInvalid' })
+  limit: number = 5;
+
+  /** Только матчи, начавшиеся раньше этого момента (ISO 8601) */
+  @IsOptional()
+  @IsISO8601({}, { message: 'dateInvalid' })
+  before?: string;
+
+  @IsOptional()
+  @IsUUID('all', { message: 'uuidInvalid' })
+  seasonId?: string;
 }

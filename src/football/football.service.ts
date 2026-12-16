@@ -3,7 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, In, type FindOptionsOrder, type Repository } from 'typeorm';
 import { errors } from '../common/errors/app.exception';
 import { pageOffset, toPage, type Page } from '../common/http/pagination.dto';
-import type { CompetitionsQueryDto, MatchesQueryDto, SeasonsQueryDto } from './dto/football-query.dto';
+import type {
+  CompetitionsQueryDto,
+  MatchesQueryDto,
+  SeasonsQueryDto,
+  TeamStatsQueryDto,
+} from './dto/football-query.dto';
 import type {
   CompetitionDto,
   MatchDto,
@@ -12,11 +17,16 @@ import type {
   StandingRowDto,
   StandingsDto,
   SummaryDto,
+  TeamDto,
+  TeamStatsDto,
 } from './dto/football.dto';
 import { Competition } from './entities/competition.entity';
 import { Match, MatchStatus } from './entities/match.entity';
 import { Season } from './entities/season.entity';
 import { Team } from './entities/team.entity';
+
+/** Показатели, которых нет в openfootball/europe. Страница показывает по ним «Нет данных» */
+export const UNAVAILABLE_STATS = ['possession', 'shots', 'shotsOnTarget', 'corners', 'yellowCards', 'redCards'];
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -95,6 +105,20 @@ export class FootballService {
     if (query.competitionId?.length)
       builder.andWhere('match.competitionId IN (:...competitionIds)', { competitionIds: query.competitionId });
     if (query.seasonId) builder.andWhere('match.seasonId = :seasonId', { seasonId: query.seasonId });
+    if (query.opponentId && !query.teamId) throw errors.validation({ opponentId: 'teamIdRequired' });
+    if (query.teamId && query.opponentId) {
+      builder.andWhere(
+        new Brackets((where) => {
+          where
+            .where('(match.homeTeamId = :teamId AND match.awayTeamId = :opponentId)')
+            .orWhere('(match.homeTeamId = :opponentId AND match.awayTeamId = :teamId)');
+        }),
+        { teamId: query.teamId, opponentId: query.opponentId },
+      );
+    } else if (query.teamId) {
+      builder.andWhere('(match.homeTeamId = :teamId OR match.awayTeamId = :teamId)', { teamId: query.teamId });
+    }
+    if (query.excludeMatchId) builder.andWhere('match.id <> :excludeMatchId', { excludeMatchId: query.excludeMatchId });
     if (query.status?.length) builder.andWhere('match.status IN (:...statuses)', { statuses: query.status });
     if (query.dateFrom) builder.andWhere('match.kickoffAt >= :dateFrom', { dateFrom: new Date(query.dateFrom) });
     if (query.dateTo) builder.andWhere('match.kickoffAt < :dateTo', { dateTo: new Date(query.dateTo) });
@@ -218,6 +242,81 @@ export class FootballService {
       competition: { id: season.competition.id, code: season.competition.code, name: season.competition.name },
       rows: sorted,
     };
+  }
+
+  async getTeam(id: string): Promise<TeamDto> {
+    const team = await this.teams.findOne({ where: { id } });
+    if (!team) throw errors.notFound();
+    return { id: team.id, name: team.name, country: team.country };
+  }
+
+  /** Статистика команды по последним сыгранным матчам: только то, что есть в базе */
+  async getTeamStats(teamId: string, query: TeamStatsQueryDto): Promise<TeamStatsDto> {
+    const team = await this.teams.findOne({ where: { id: teamId } });
+    if (!team) throw errors.notFound();
+
+    const builder = this.matches
+      .createQueryBuilder('match')
+      .where('match.status = :status', { status: MatchStatus.Finished })
+      .andWhere('(match.homeTeamId = :teamId OR match.awayTeamId = :teamId)', { teamId })
+      .andWhere('match.homeScore IS NOT NULL AND match.awayScore IS NOT NULL');
+    if (query.before) builder.andWhere('match.kickoffAt < :before', { before: new Date(query.before) });
+    if (query.seasonId) builder.andWhere('match.seasonId = :seasonId', { seasonId: query.seasonId });
+
+    const matches = await builder.orderBy('match.kickoffAt', 'DESC').take(query.limit).getMany();
+
+    const stats: TeamStatsDto = {
+      team: { id: team.id, name: team.name },
+      period: {
+        matches: matches.length,
+        requested: query.limit,
+        from: matches.length ? matches[matches.length - 1].kickoffAt.toISOString() : null,
+        to: matches.length ? matches[0].kickoffAt.toISOString() : null,
+        before: query.before ?? null,
+        seasonId: query.seasonId ?? null,
+      },
+      played: 0,
+      won: 0,
+      drawn: 0,
+      lost: 0,
+      points: 0,
+      goalsFor: 0,
+      goalsAgainst: 0,
+      cleanSheets: 0,
+      failedToScore: 0,
+      halves: null,
+      unavailable: UNAVAILABLE_STATS,
+    };
+
+    const halves = { matchesWithData: 0, firstHalfFor: 0, firstHalfAgainst: 0, secondHalfFor: 0, secondHalfAgainst: 0 };
+
+    for (const match of matches) {
+      const home = match.homeTeamId === teamId;
+      const scored = (home ? match.homeScore : match.awayScore) as number;
+      const conceded = (home ? match.awayScore : match.homeScore) as number;
+      stats.played += 1;
+      stats.goalsFor += scored;
+      stats.goalsAgainst += conceded;
+      if (scored > conceded) stats.won += 1;
+      else if (scored === conceded) stats.drawn += 1;
+      else stats.lost += 1;
+      if (conceded === 0) stats.cleanSheets += 1;
+      if (scored === 0) stats.failedToScore += 1;
+
+      if (match.homeScoreHalfTime !== null && match.awayScoreHalfTime !== null) {
+        const firstFor = home ? match.homeScoreHalfTime : match.awayScoreHalfTime;
+        const firstAgainst = home ? match.awayScoreHalfTime : match.homeScoreHalfTime;
+        halves.matchesWithData += 1;
+        halves.firstHalfFor += firstFor;
+        halves.firstHalfAgainst += firstAgainst;
+        halves.secondHalfFor += scored - firstFor;
+        halves.secondHalfAgainst += conceded - firstAgainst;
+      }
+    }
+
+    stats.points = stats.won * 3 + stats.drawn;
+    stats.halves = halves.matchesWithData > 0 ? halves : null;
+    return stats;
   }
 
   async summary(): Promise<SummaryDto> {

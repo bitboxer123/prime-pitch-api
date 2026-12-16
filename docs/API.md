@@ -125,8 +125,10 @@
 | `GET /competitions/:id/seasons` | `order` (по умолчанию `desc`) | сезоны с `isCurrent`, `matchesCount` |
 | `GET /seasons/:id` | — | сезон |
 | `GET /seasons/:id/standings` | — | таблица, рассчитанная по сыгранным матчам |
-| `GET /matches` | `competitionId` (через запятую), `seasonId`, `status` (через запятую: `scheduled,finished,postponed,cancelled`), `dateFrom`, `dateTo` (ISO 8601), `team` (поиск по названию), `sort=kickoffAt` | матчи с командами, соревнованием, сезоном |
+| `GET /matches` | `competitionId` (через запятую), `seasonId`, `status` (через запятую: `scheduled,finished,postponed,cancelled`), `dateFrom`, `dateTo` (ISO 8601), `team` (поиск по названию), `teamId` (матчи команды), `opponentId` (вместе с `teamId` — очные встречи), `excludeMatchId`, `sort=kickoffAt` | матчи с командами, соревнованием, сезоном |
 | `GET /matches/:id` | — | один матч |
+| `GET /teams/:id` | — | команда |
+| `GET /teams/:id/stats` | `limit` (1–50, по умолчанию 5), `before` (ISO 8601), `seasonId` | статистика по последним сыгранным матчам: период, победы/ничьи/поражения, голы, «на ноль», голы по таймам, список недоступных показателей `unavailable` |
 | `GET /stats/summary` | — | количество соревнований, сезонов, команд, матчей |
 
 ### Импорт (только admin)
